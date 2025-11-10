@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAY CLUB — Decentralized Tournament Protocol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .glow-red {
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.4);
+        }
+        
+        .glow-gold {
+            box-shadow: 0 0 30px rgba(234, 179, 8, 0.4);
+        }
+        
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .logo-container {
+            width: 126px;
+            height: 126px;
+            background-image: url('logo.png');
+            background-size: cover;
+            background-position: center;
+            border: 3px solid #dc2626;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+    <!-- Clean white background -->
+    <div class="fixed inset-0 bg-white -z-10"></div>
+
+    <div class="relative z-10 max-w-[1600px] mx-auto px-6 py-6">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8 pb-6 border-b-4 border-red-600">
+            <div class="flex items-center gap-4">
+                <div class="logo-container glow-red"></div>
+                <div>
+                    <h1 class="text-4xl font-black tracking-wider text-red-600">PLAY CLUB</h1>
+                    <p class="text-xs text-gray-800 tracking-widest uppercase font-bold">DECENTRALIZED TOURNAMENT PROTOCOL</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://x.com/PlayClubFun" target="_blank" rel="noopener" class="text-gray-800 hover:text-red-600 transition text-sm flex items-center gap-2 border-3 border-gray-800 px-4 py-2 font-bold hover:border-red-600">
+                    <span>↗</span> X/TWITTER
+                </a>
+
+                <div id="walletDisplay" class="hidden bg-green-100 border-3 border-green-600 px-5 py-3 items-center gap-3 text-sm glow-gold">
+                    <div class="w-3 h-3 bg-green-500 rounded-full pulse"></div>
+                    <span id="walletAddress" class="text-green-900 font-black"></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-12 gap-6">
+            <!-- Main Panel -->
+            <div class="col-span-8">
+                <!-- Round Display -->
+                <div id="mainPanel" class="bg-white border-4 border-black mb-6 relative overflow-hidden glow-red">
+                    
+                    <div id="pendingView" class="relative p-10">
+                        <div class="flex items-start justify-between mb-8">
+                            <div>
+                                <div class="text-xs text-gray-600 tracking-widest mb-2 font-black">ACTIVE ROUND</div>
+                                <div id="roundNumber" class="text-7xl font-black text-red-600">#01</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-gray-600 tracking-widest mb-2 font-black">COUNTDOWN</div>
+                                <div id="countdown" class="text-6xl font-black text-black tabular-nums">05:00</div>
+                            </div>
+                        </div>
+
+                        <div class="border-t-4 border-b-4 border-red-600 py-8 mb-8 bg-gray-50">
+                            <div class="text-xs text-gray-600 tracking-widest mb-3 font-black">SELECTED GAME</div>
+                            <div id="gameName" class="text-8xl font-black text-red-600 tracking-tight leading-none">KAHOOT</div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-6">
+                            <div class="bg-gradient-to-br from-yellow-400 to-yellow-500 border-4 border-black p-6 glow-gold">
+                                <div class="text-xs text-black tracking-widest mb-3 font-black">PRIZE POOL</div>
+                                <div id="potSize" class="text-5xl font-black text-black">4.8</div>
+                                <div class="text-sm text-black font-black">SOL</div>
+                            </div>
+                            <div class="bg-white border-4 border-black p-6">
+                                <div class="text-xs text-gray-600 tracking-widest mb-3 font-black">ENTRY CODE</div>
+                                <div id="entryCode" class="text-5xl font-black text-red-600 tracking-wider">A94HF</div>
+                                <div class="text-sm text-gray-600 font-black">USE TO JOIN</div>
+                            </div>
+                            <div class="bg-green-500 border-4 border-black p-6">
+                                <div class="text-xs text-black tracking-widest mb-3 font-black">STATUS</div>
+                                <div class="text-xl font-black text-black flex items-center gap-2">
+                                    <div class="w-4 h-4 bg-black rounded-full pulse"></div>
+                                    PENDING
+                                </div>
+                                <div class="text-sm text-black font-black">AWAITING START</div>
+                            </div>
+                        </div>
+
+                        <div id="walletActions" class="mt-8 pt-8 border-t-4 border-gray-300">
+                            <div id="noWalletMsg" class="bg-yellow-400 border-4 border-black p-6 text-center">
+                                <div class="text-lg text-black tracking-wider font-black">⚠️ WALLET CONNECTION REQUIRED</div>
+                                <div class="text-sm text-gray-800 mt-2 font-bold">Connect Solana wallet to participate in rounds</div>
+                            </div>
+                            <button id="joinBtn" class="hidden w-full bg-red-600 hover:bg-red-700 text-white py-6 font-black text-2xl tracking-wider transition border-4 border-black glow-red">
+                                🔓 ENTER ROUND <span id="joinRoundNum">#01</span>
+                            </button>
+                            <div id="registeredMsg" class="hidden bg-green-500 border-4 border-black p-6 flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-3xl">🔒</span>
+                                    <div>
+                                        <div class="text-lg text-black font-black tracking-wider">✓ ENTRY CONFIRMED</div>
+                                        <div class="text-sm text-gray-800 font-bold">Round <span id="regRound">#01</span> — <span id="regGame">KAHOOT</span></div>
+                                    </div>
+                                </div>
+                                <div class="text-black text-lg font-black">✓ LOCKED IN</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="activeView" class="hidden relative p-20 text-center">
+                        <div class="text-sm text-gray-600 tracking-widest mb-6 font-black">ROUND STATUS</div>
+                        <div class="text-7xl font-black text-red-600 mb-6">IN PROGRESS</div>
+                        <div class="text-2xl text-black mb-4 font-black">Game session active — <span id="activeGame">KAHOOT</span></div>
+                        <div class="text-lg text-gray-600 font-bold">Winners will be credited automatically upon completion</div>
+                        <div class="mt-10 flex items-center justify-center gap-3">
+                            <div class="w-4 h-4 bg-red-600 rounded-full pulse"></div>
+                            <div class="w-4 h-4 bg-red-600 rounded-full pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-4 h-4 bg-red-600 rounded-full pulse" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Treasury -->
+                <div class="bg-white border-4 border-black glow-gold">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">💰</span>
+                                <span class="text-lg tracking-widest text-black font-black">TREASURY METRICS</span>
+                            </div>
+                            <button id="toggleWinners" class="text-sm text-black hover:text-red-600 transition tracking-wider font-black border-3 border-black px-4 py-2 hover:border-red-600">
+                                VIEW LAST WINNERS
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-6 mb-6">
+                            <div class="bg-green-500 border-4 border-black p-5">
+                                <div class="text-xs text-black tracking-widest mb-2 font-black">TOTAL COLLECTED</div>
+                                <div id="totalCollected" class="text-4xl font-black text-black">9.7</div>
+                                <div class="text-sm text-black font-black">SOL</div>
+                            </div>
+                            <div class="bg-yellow-400 border-4 border-black p-5">
+                                <div class="text-xs text-black tracking-widest mb-2 font-black">ACTIVE POT</div>
+                                <div id="activePot" class="text-4xl font-black text-black">4.8</div>
+                                <div class="text-sm text-black font-black">SOL</div>
+                            </div>
+                            <div class="bg-gray-200 border-4 border-black p-5">
+                                <div class="text-xs text-black tracking-widest mb-2 font-black">NEXT ALLOCATION</div>
+                                <div id="nextAlloc" class="text-4xl font-black text-black">2.3</div>
+                                <div class="text-sm text-black font-black">SOL</div>
+                            </div>
+                        </div>
+
+                        <div id="winnersPanel" class="hidden bg-gray-50 border-4 border-black p-6 mt-6">
+                            <div class="text-sm text-black tracking-widest mb-4 font-black">ROUND <span id="lastRound">#011</span> PAYOUTS</div>
+                            <div class="space-y-3 text-base">
+                                <div class="flex justify-between items-center py-3 border-b-3 border-gray-300">
+                                    <span class="text-black font-black">0x7C1...F91E</span>
+                                    <span class="text-green-600 font-black">+1.5 SOL</span>
+                                </div>
+                                <div class="flex justify-between items-center py-3 border-b-3 border-gray-300">
+                                    <span class="text-black font-black">0x8B3...E82D</span>
+                                    <span class="text-green-600 font-black">+1.2 SOL</span>
+                                </div>
+                                <div class="flex justify-between items-center py-3">
+                                    <span class="text-black font-black">0x9E8...C7A1</span>
+                                    <span class="text-green-600 font-black">+1.1 SOL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-span-4 space-y-6">
+                <!-- Activity Feed -->
+                <div class="bg-white border-4 border-black">
+                    <div class="p-5 border-b-4 border-black bg-red-600">
+                        <div class="text-sm text-white tracking-widest font-black">🔴 LIVE ACTIVITY</div>
+                    </div>
+                    <div id="activityFeed" class="p-5 space-y-2 max-h-[400px] overflow-y-auto">
+                    </div>
+                </div>
+
+                <!-- Upcoming -->
+                <div class="bg-white border-4 border-black">
+                    <div class="p-5 border-b-4 border-black bg-black">
+                        <div class="text-sm text-white tracking-widest font-black">🎮 GAME ROTATION POOL</div>
+                    </div>
+                    <div class="p-5 space-y-2" id="gamesList">
+                    </div>
+                </div>
+
+                <!-- Protocol Info -->
+                <div class="bg-white border-4 border-black glow-red">
+                    <div class="p-5 border-b-4 border-black bg-yellow-400">
+                        <div class="text-sm text-black tracking-widest font-black">⚡ PROTOCOL</div>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-black leading-relaxed font-bold">
+                        <div class="flex gap-3">
+                            <span class="text-red-600 font-black text-lg">›</span>
+                            <span>Connect wallet to Play Club protocol</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="text-red-600 font-black text-lg">›</span>
+                            <span>Contract selects random game each round</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="text-red-600 font-black text-lg">›</span>
+                            <span>Enter with displayed code, compete live</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="text-red-600 font-black text-lg">›</span>
+                            <span>Winners auto-receive POT share on-chain</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="text-red-600 font-black text-lg">›</span>
+                            <span>5-minute round cycles, continuous operation</span>
+                        </div>
+                        <button class="w-full mt-4 bg-black hover:bg-gray-900 text-white border-3 border-red-600 py-3 text-sm tracking-wider transition font-black">
+                            VIEW ON SOLSCAN
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAMES = ['KAHOOT', 'TEXAS HOLD\'EM', 'STUMBLE GUYS', 'TRIVIA DEATH', 'GARTIC', 'FLIP ROYALE'];
+        const ROUND_DURATION = 300;
+        
+        let state = {
+            wallet: null,
+            currentRound: 1,
+            selectedGame: 'KAHOOT',
+            potSize: 2.8,
+            timeLeft: 222,
+            entryCode: 'HERE',
+            isActive: false,
+            registered: false,
+            creatorRewards: 9.7,
+            nextAllocation: 2.3,
+            activityFeed: [
+                'ROUND #011 SETTLED — 3 WINNERS PAID',
+                'NEW POT ACTIVE: 4.8 SOL',
+                'GAME SELECTED: KAHOOT'
+            ]
+        };
+
+        function initTimer() {
+            const startTime = parseInt(localStorage.getItem('roundStartTime') || Date.now());
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            state.timeLeft = ROUND_DURATION - (elapsed % ROUND_DURATION);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function addActivity(msg) {
+            state.activityFeed.unshift(msg);
+            if (state.activityFeed.length > 9) state.activityFeed.pop();
+            renderActivity();
+        }
+
+        function renderActivity() {
+            const feed = document.getElementById('activityFeed');
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false});
+            feed.innerHTML = state.activityFeed.map(msg => 
+                `<div class="text-sm text-green-700 bg-green-100 border-3 border-green-600 p-3 leading-tight font-black">
+                    <span class="text-gray-600">[${time}]</span> ${msg}
+                </div>`
+            ).join('');
+        }
+
+        function renderGames() {
+            const list = document.getElementById('gamesList');
+            list.innerHTML = GAMES.map((game, idx) => 
+                `<div class="bg-gray-100 border-3 border-gray-800 p-4 text-sm hover:border-red-600 transition cursor-pointer font-black hover:bg-gray-200">
+                    <span class="text-red-600 mr-2">[${idx + 1}]</span>
+                    <span class="text-black">${game}</span>
+                </div>`
+            ).join('');
+        }
+
+        function startNewRound() {
+            state.isActive = false;
+            state.currentRound++;
+            state.selectedGame = GAMES[Math.floor(Math.random() * GAMES.length)];
+            state.entryCode = Math.random().toString(36).substr(2, 5).toUpperCase();
+            state.potSize = parseFloat((state.potSize + state.nextAllocation).toFixed(1));
+            state.creatorRewards = parseFloat((state.creatorRewards + Math.random() * 2).toFixed(1));
+            state.nextAllocation = parseFloat((Math.random() * 3 + 1).toFixed(1));
+            state.timeLeft = ROUND_DURATION;
+            state.registered = false;
+            localStorage.setItem('roundStartTime', Date.now());
+            
+            addActivity(`ROUND #${state.currentRound} LIVE — ${state.selectedGame}`);
+            addActivity(`POT: ${state.potSize} SOL`);
+            
+            render();
+        }
+
+        function render() {
+            document.getElementById('roundNumber').textContent = `#${String(state.currentRound).padStart(3, '0')}`;
+            document.getElementById('countdown').textContent = formatTime(state.timeLeft);
+            document.getElementById('gameName').textContent = state.selectedGame;
+            document.getElementById('potSize').textContent = state.potSize;
+            document.getElementById('entryCode').textContent = state.entryCode;
+            document.getElementById('totalCollected').textContent = state.creatorRewards;
+            document.getElementById('activePot').textContent = state.potSize;
+            document.getElementById('nextAlloc').textContent = state.nextAllocation;
+            document.getElementById('lastRound').textContent = `#${String(state.currentRound - 1).padStart(3, '0')}`;
+            document.getElementById('activeGame').textContent = state.selectedGame;
+            document.getElementById('joinRoundNum').textContent = `#${String(state.currentRound).padStart(3, '0')}`;
+            document.getElementById('regRound').textContent = `#${String(state.currentRound).padStart(3, '0')}`;
+            document.getElementById('regGame').textContent = state.selectedGame;
+
+            if (state.isActive) {
+                document.getElementById('pendingView').classList.add('hidden');
+                document.getElementById('activeView').classList.remove('hidden');
+            } else {
+                document.getElementById('pendingView').classList.remove('hidden');
+                document.getElementById('activeView').classList.add('hidden');
+            }
+
+            if (state.wallet) {
+                document.getElementById('noWalletMsg').classList.add('hidden');
+                if (state.registered) {
+                    document.getElementById('joinBtn').classList.add('hidden');
+                    document.getElementById('registeredMsg').classList.remove('hidden');
+                } else {
+                    document.getElementById('joinBtn').classList.remove('hidden');
+                    document.getElementById('registeredMsg').classList.add('hidden');
+                }
+            } else {
+                document.getElementById('noWalletMsg').classList.remove('hidden');
+                document.getElementById('joinBtn').classList.add('hidden');
+                document.getElementById('registeredMsg').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('connectBtn').addEventListener('click', () => {
+            const mockWallet = `0x${Math.random().toString(16).substr(2, 3).toUpperCase()}...${Math.random().toString(16).substr(2, 4).toUpperCase()}`;
+            state.wallet = mockWallet;
+            document.getElementById('connectBtn').classList.add('hidden');
+            document.getElementById('walletDisplay').classList.remove('hidden');
+            document.getElementById('walletDisplay').classList.add('flex');
+            document.getElementById('walletAddress').textContent = mockWallet;
+            addActivity(`${mockWallet} CONNECTED`);
+            render();
+        });
+
+        document.getElementById('joinBtn').addEventListener('click', () => {
+            state.registered = true;
+            addActivity(`ENTRY CONFIRMED — ROUND #${state.currentRound}`);
+            addActivity('AWAITING START SIGNAL');
+            render();
+        });
+
+        document.getElementById('toggleWinners').addEventListener('click', function() {
+            const panel = document.getElementById('winnersPanel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                this.textContent = 'HIDE LAST WINNERS';
+            } else {
+                panel.classList.add('hidden');
+                this.textContent = 'VIEW LAST WINNERS';
+            }
+        });
+
+        setInterval(() => {
+            state.timeLeft--;
+            if (state.timeLeft <= 0) {
+                state.isActive = true;
+                render();
+                setTimeout(() => {
+                    startNewRound();
+                }, 5000);
+            } else {
+                document.getElementById('countdown').textContent = formatTime(state.timeLeft);
+            }
+        }, 1000);
+
+        setInterval(() => {
+            const messages = [
+                `WALLET 0x${Math.random().toString(16).substr(2, 3).toUpperCase()}...${Math.random().toString(16).substr(2, 4).toUpperCase()} ENTERED`,
+                `POT +${(Math.random() * 0.5).toFixed(2)} SOL`,
+                `${Math.floor(Math.random() * 15) + 8} ACTIVE PLAYERS`
+            ];
+            addActivity(messages[Math.floor(Math.random() * messages.length)]);
+        }, 6000);
+
+        initTimer();
+        renderGames();
+        renderActivity();
+        render();
+    </script>
+</body>
+</html>
